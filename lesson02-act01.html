@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lesson 02 Activity 1: classify systems as reactive bots or autonomous agents and identify the deciding architectural component.">
+    <title>Activity 1 — Bot or Agent? | Lesson 02</title>
+    <style>
+        :root {
+            --primary-green: #15803d;
+            --light-green: #bbf7d0;
+            --accent-green: #f0fdf4;
+            --dark-black: #111827;
+            --soft-black: #374151;
+            --pure-white: #ffffff;
+            --bg-gray: #f9fafb;
+            --border-color: #e5e7eb;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --card-bg: #ffffff;
+            --code-bg: #f3f4f6;
+            --focus-ring: #166534;
+            --warn: #b45309;
+            --good: #15803d;
+            --bad: #b91c1c;
+        }
+        [data-theme="dark"] {
+            --bg-gray: #111827; --dark-black: #f9fafb; --soft-black: #d1d5db;
+            --pure-white: #1f2937; --card-bg: #1f2937; --border-color: #374151;
+            --accent-green: #14532d; --light-green: #4ade80; --code-bg: #0f172a;
+            --focus-ring: #4ade80; --warn: #fbbf24; --good: #4ade80; --bad: #f87171;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-gray: #111827; --dark-black: #f9fafb; --soft-black: #d1d5db;
+                --pure-white: #1f2937; --card-bg: #1f2937; --border-color: #374151;
+                --accent-green: #14532d; --light-green: #4ade80; --code-bg: #0f172a;
+                --focus-ring: #4ade80; --warn: #fbbf24; --good: #4ade80; --bad: #f87171;
+            }
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease; }
+        body { font-family: var(--font-family); background: var(--bg-gray);
+            color: var(--dark-black); line-height: 1.6; padding-bottom: 5rem; }
+        a:focus-visible, button:focus-visible, input:focus-visible,
+        select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible {
+            outline: 3px solid var(--focus-ring); outline-offset: 2px; border-radius: 4px; }
+        .skip-link { position: absolute; left: -999px; top: 0; background: var(--primary-green);
+            color: #fff; padding: 0.75rem 1rem; z-index: 100; border-radius: 0 0 6px 0;
+            font-weight: 600; text-decoration: none; }
+        .skip-link:focus { left: 0; }
+        header.site { background: #111827; color: #fff; padding: 2rem;
+            border-bottom: 5px solid var(--primary-green); }
+        .header-container { max-width: 980px; margin: 0 auto; display: flex;
+            justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+        .nav-back { color: #86efac; text-decoration: none; font-weight: 600; font-size: 0.95rem;
+            min-height: 44px; display: inline-flex; align-items: center; }
+        .nav-back:hover { text-decoration: underline; }
+        .theme-toggle-btn { background: var(--primary-green); color: #fff; border: none;
+            padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 600;
+            font-size: 0.85rem; min-height: 44px; }
+        .theme-toggle-btn:hover { opacity: 0.9; }
+        .container { max-width: 980px; margin: 2rem auto; padding: 0 1.5rem; }
+        .activity-tag { display: inline-block; font-size: 0.8rem; font-weight: 700;
+            letter-spacing: 0.08em; text-transform: uppercase; color: var(--primary-green);
+            margin-bottom: 0.75rem; }
+        h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); font-weight: 800; margin-bottom: 1rem;
+            border-left: 6px solid var(--primary-green); padding-left: 1rem; line-height: 1.15; }
+        .lede { background: var(--card-bg); border: 1px solid var(--border-color);
+            padding: 1.5rem; border-radius: 8px; color: var(--soft-black); margin-bottom: 2rem; }
+        h2 { font-size: 1.4rem; margin: 2.5rem 0 1.25rem; padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-green); color: var(--dark-black); }
+        h3 { color: var(--dark-black); font-size: 1.1rem; margin: 1.5rem 0 0.5rem; }
+        p { color: var(--soft-black); }
+        .panel { background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 1.5rem; margin-top: 1.25rem; }
+        /* progress + checklist */
+        .progress-wrap { display: flex; align-items: center; gap: 0.75rem; margin: 0.5rem 0 1rem; }
+        progress { width: 100%; height: 14px; }
+        .progress-label { font-size: 0.85rem; font-weight: 600; color: var(--primary-green);
+            white-space: nowrap; }
+        .check-list { list-style: none; }
+        .check-list li { border: 1px solid var(--border-color); border-radius: 6px;
+            margin-bottom: 0.5rem; background: var(--bg-gray); }
+        .check-list label { display: flex; gap: 0.75rem; align-items: flex-start;
+            padding: 0.9rem 1rem; cursor: pointer; min-height: 44px; }
+        .check-list input { margin-top: 0.2rem; width: 1.1rem; height: 1.1rem;
+            accent-color: var(--primary-green); flex-shrink: 0; }
+        .check-list .done { text-decoration: line-through; color: var(--soft-black); opacity: 0.7; }
+        /* prompt blocks */
+        .prompt-block { position: relative; background: var(--code-bg);
+            border: 1px solid var(--border-color); border-radius: 6px; padding: 1rem 1rem 1rem;
+            margin-top: 0.75rem; }
+        .prompt-block pre { white-space: pre-wrap; word-break: break-word; font-size: 0.9rem;
+            color: var(--dark-black); font-family: "SFMono-Regular", Menlo, Consolas, monospace; }
+        .copy-btn { margin-top: 0.75rem; background: var(--primary-green); color: #fff;
+            border: none; border-radius: 6px; padding: 0.45rem 0.9rem; font-weight: 600;
+            font-size: 0.82rem; cursor: pointer; min-height: 36px; }
+        .copy-btn:hover { opacity: 0.9; }
+        /* scorer */
+        .scorer-grid { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+        .field { display: flex; flex-direction: column; gap: 0.35rem; }
+        .field label { font-weight: 600; font-size: 0.9rem; color: var(--dark-black); }
+        .field input[type="text"], .field select { padding: 0.6rem; border-radius: 6px;
+            border: 1px solid var(--border-color); background: var(--bg-gray);
+            color: var(--dark-black); font-size: 0.95rem; font-family: inherit; min-height: 44px; }
+        .rubric-row { display: grid; grid-template-columns: 1fr auto; gap: 0.75rem;
+            align-items: center; }
+        .rubric-row select { min-width: 7.5rem; }
+        .btn-primary { background: var(--primary-green); color: #fff; border: none;
+            border-radius: 6px; padding: 0.7rem 1.2rem; font-weight: 700; font-size: 0.92rem;
+            cursor: pointer; min-height: 44px; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-ghost { background: transparent; color: var(--primary-green);
+            border: 1px solid var(--primary-green); border-radius: 6px; padding: 0.6rem 1rem;
+            font-weight: 600; font-size: 0.85rem; cursor: pointer; min-height: 44px; }
+        .scored-list { list-style: none; margin-top: 1rem; }
+        .scored-item { display: flex; justify-content: space-between; align-items: center;
+            gap: 1rem; border: 1px solid var(--border-color); border-left-width: 5px;
+            border-radius: 6px; padding: 0.85rem 1rem; margin-bottom: 0.6rem; background: var(--bg-gray); }
+        .scored-item .name { font-weight: 600; color: var(--dark-black); word-break: break-word; }
+        .scored-item .meta { font-size: 0.8rem; color: var(--soft-black); }
+        .verdict { font-weight: 700; font-size: 0.85rem; white-space: nowrap; }
+        .v-good { color: var(--good); } .v-mid { color: var(--warn); } .v-bad { color: var(--bad); }
+        .b-good { border-left-color: var(--good); }
+        .b-mid { border-left-color: var(--warn); }
+        .b-bad { border-left-color: var(--bad); }
+        .remove-btn { background: none; border: none; color: var(--bad); cursor: pointer;
+            font-size: 1.1rem; min-width: 44px; min-height: 44px; }
+        textarea { width: 100%; min-height: 120px; padding: 0.8rem; border-radius: 6px;
+            border: 1px solid var(--border-color); background: var(--bg-gray);
+            color: var(--dark-black); font-family: inherit; font-size: 0.95rem; resize: vertical; }
+        .save-note { font-size: 0.8rem; color: var(--soft-black); margin-top: 0.5rem; }
+        .callout { background: var(--accent-green); border: 1px solid var(--light-green);
+            border-radius: 8px; padding: 1.1rem 1.4rem; margin-top: 1.5rem; color: var(--dark-black); }
+        [data-theme="dark"] .callout { color: var(--bg-gray); }
+        .callout strong { color: var(--primary-green); }
+        [data-theme="dark"] .callout strong { color: var(--light-green); }
+        .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); border: 0; }
+        footer.site { text-align: center; margin-top: 5rem; color: var(--soft-black);
+            font-size: 0.85rem; padding: 0 1.5rem; }
+        .nav-foot { display: flex; justify-content: space-between; gap: 1rem; margin-top: 2.5rem;
+            flex-wrap: wrap; }
+        .nav-foot a { color: var(--primary-green); font-weight: 600; text-decoration: none;
+            min-height: 44px; display: inline-flex; align-items: center; }
+        .nav-foot a:hover { text-decoration: underline; }
+        @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+        @media (min-width: 620px) { .scorer-grid { grid-template-columns: 1fr 1fr; }
+            .field.full { grid-column: 1 / -1; } }
+    
+        /* shared interactive-tool utilities */
+        .opt-group { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem; }
+        .opt-btn { background: var(--bg-gray); border: 1px solid var(--border-color);
+            color: var(--dark-black); border-radius: 999px; padding: 0.5rem 1rem;
+            font-size: 0.88rem; font-weight: 600; cursor: pointer; min-height: 44px;
+            font-family: inherit; }
+        .opt-btn:hover { border-color: var(--primary-green); }
+        .opt-btn[aria-pressed="true"], .opt-btn.selected {
+            background: var(--primary-green); color: #fff; border-color: var(--primary-green); }
+        .scenario { border: 1px solid var(--border-color); border-radius: 8px;
+            padding: 1rem 1.1rem; margin-bottom: 1rem; background: var(--bg-gray); }
+        .scenario p { margin: 0 0 0.5rem; color: var(--dark-black); }
+        .scenario .q { font-size: 0.8rem; color: var(--soft-black); margin: 0.75rem 0 0.25rem; font-weight: 600; }
+        .feedback { font-size: 0.85rem; font-weight: 600; margin-top: 0.6rem; }
+        .feedback.right { color: var(--good); } .feedback.wrong { color: var(--bad); }
+        .result-pill { display: inline-block; font-weight: 700; font-size: 0.95rem;
+            padding: 0.4rem 0.9rem; border-radius: 999px; }
+        .pill-good { background: var(--accent-green); color: var(--primary-green);
+            border: 1px solid var(--light-green); }
+        .pill-mid { background: rgba(180,83,9,0.12); color: var(--warn); border: 1px solid var(--warn); }
+        .pill-bad { background: rgba(185,28,28,0.10); color: var(--bad); border: 1px solid var(--bad); }
+        .matrix { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.9rem; }
+        .matrix th, .matrix td { border: 1px solid var(--border-color); padding: 0.55rem 0.6rem; text-align: left; }
+        .matrix th { background: var(--bg-gray); color: var(--dark-black); }
+        .matrix td { color: var(--soft-black); }
+        .matrix select { width: 100%; padding: 0.4rem; border-radius: 6px;
+            border: 1px solid var(--border-color); background: var(--bg-gray);
+            color: var(--dark-black); font-family: inherit; min-height: 40px; }
+        .row-toggle { display: flex; align-items: flex-start; gap: 0.7rem; padding: 0.8rem 0;
+            border-bottom: 1px solid var(--border-color); }
+        .row-toggle:last-child { border-bottom: none; }
+        .row-toggle input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem;
+            accent-color: var(--primary-green); flex-shrink: 0; }
+        .row-toggle .rt-body strong { color: var(--dark-black); }
+        .row-toggle .rt-body span { display: block; font-size: 0.82rem; color: var(--soft-black); margin-top: 0.15rem; }
+        .seq-list { list-style: none; counter-reset: seq; }
+        .seq-item { display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--border-color);
+            border-radius: 8px; padding: 0.7rem 0.9rem; margin-bottom: 0.5rem; background: var(--bg-gray); }
+        .seq-item .seq-text { flex: 1; color: var(--dark-black); }
+        .seq-btns { display: flex; gap: 0.3rem; }
+        .seq-btns button { width: 40px; min-height: 40px; border: 1px solid var(--border-color);
+            background: var(--card-bg); color: var(--primary-green); border-radius: 6px;
+            cursor: pointer; font-size: 1rem; font-weight: 700; }
+        .seq-btns button:hover { border-color: var(--primary-green); }
+        .meter { height: 14px; border-radius: 999px; background: var(--bg-gray);
+            border: 1px solid var(--border-color); overflow: hidden; margin: 0.5rem 0; }
+        .meter > span { display: block; height: 100%; background: var(--primary-green); width: 0%;
+            transition: width 0.3s ease; }
+        .big-num { font-size: 2rem; font-weight: 800; color: var(--primary-green); line-height: 1; }
+        .field-inline { display: flex; flex-direction: column; gap: 0.35rem; margin-bottom: 0.9rem; }
+        .field-inline label { font-weight: 600; font-size: 0.9rem; color: var(--dark-black); }
+        .field-inline input[type="text"], .field-inline input[type="number"], .field-inline select, .field-inline textarea {
+            padding: 0.6rem; border-radius: 6px; border: 1px solid var(--border-color);
+            background: var(--bg-gray); color: var(--dark-black); font-family: inherit;
+            font-size: 0.95rem; min-height: 44px; }
+        .crit-row { display: grid; grid-template-columns: 1fr 5rem auto; gap: 0.6rem; align-items: center;
+            border: 1px solid var(--border-color); border-radius: 6px; padding: 0.6rem 0.8rem;
+            margin-bottom: 0.5rem; background: var(--bg-gray); }
+        .crit-row .cr-name { font-weight: 600; color: var(--dark-black); }
+        .crit-row input[type="range"] { width: 100%; accent-color: var(--primary-green); }
+</style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="site">
+    <div class="header-container">
+        <a href="lesson02.html" class="nav-back">← Back to Lesson 02</a>
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-pressed="false">🌓 Toggle Dark Mode</button>
+    </div>
+</header>
+
+<main class="container" id="main">
+    <span class="activity-tag">Lesson 02 · Activity 01</span>
+    <h1>Bot or Agent?</h1>
+    <p class="lede">The same language model can power a vending-machine bot or a line-cook agent — the label depends on the architecture, not the brand. Sort six systems and, more importantly, name the component that decides each call: the loop, the memory, or the tools.</p>
+
+    <h2>Step-by-step</h2>
+    <p>Work through these in order. Check each box as you go — your progress is saved on this device.</p>
+    <div class="progress-wrap">
+        <progress id="prog" max="4" value="0"></progress>
+        <span class="progress-label" id="progLabel" aria-live="polite">0 of 4 done</span>
+    </div>
+    <ul class="check-list" id="checklist">
+        <li><label><input type="checkbox" data-step><span>For each system, decide: <strong>reactive bot</strong> or <strong>autonomous agent</strong>?</span></label></li>
+        <li><label><input type="checkbox" data-step><span>Before checking, say to yourself <em>which</em> component tips it — loop, memory, or tools.</span></label></li>
+        <li><label><input type="checkbox" data-step><span>Press <strong>Check answers</strong> and compare your reasoning to the named component.</span></label></li>
+        <li><label><input type="checkbox" data-step><span>Find one “bot” in the list and describe what you'd add to make it an agent.</span></label></li>
+    </ul>
+
+    <h2>Starter prompts</h2>
+    <p>Adapt these to your own discipline before you run them.</p>
+    <div class="panel">
+        <h3>Probe the boundary with a real system</h3>
+        <div class="prompt-block">
+            <pre id="q0">Here is an AI feature I use: [describe it]. Is it a reactive bot or an autonomous agent? Decide by checking three things explicitly: (1) does it run an action loop or answer once, (2) does it carry memory across steps, (3) can it call tools to act? Tell me which of the three settles it.</pre>
+            <button class="copy-btn" type="button" data-copy="#q0">Copy prompt</button>
+        </div>
+    </div>
+
+    <h2>Bot or agent?</h2>
+    <p>For each system, decide whether it is a <strong>reactive bot</strong> or an <strong>autonomous agent</strong>. Then check — the feedback names the component (loop, memory, or tools) that decides it.</p>
+    <div class="panel" id="classTool">
+        <div id="scenarios"></div>
+        <button class="btn-primary" id="checkBtn" type="button">Check answers</button>
+        <button class="btn-ghost" id="resetBtn" type="button" style="margin-left:0.5rem;">Reset</button>
+        <div id="classResult" style="margin-top:1rem;" aria-live="polite"></div>
+    </div>
+
+    <h2>Your reflection</h2>
+    <div class="panel">
+        <label for="reflection" style="font-weight:600; color:var(--dark-black); display:block; margin-bottom:0.5rem;">Which single component — loop, memory, or tools — do you find most decisive when telling a bot from an agent, and why?</label>
+        <textarea id="reflection" placeholder="The clearest signal for me is… because…"></textarea>
+        <p class="save-note">Saved automatically on this device.</p>
+    </div>
+
+    <div class="callout">
+        <strong>Takeaway:</strong> “Bot” and “agent” aren't marketing tiers — they're architecture. The loop is usually the cleanest test: if the system can't observe a result and decide what to do next, it's a bot.
+    </div>
+
+    <nav class="nav-foot" aria-label="Activity navigation">
+        <a href="lesson02-act02.html">Activity 2: Trace the Action Loop →</a>
+    </nav>
+
+    <div class="sr-only" id="live" aria-live="polite"></div>
+</main>
+
+<footer class="site">
+    <p>Mastering AI Automation: Bots, Agents, and Agentic Browsers — Professional Development Course</p>
+</footer>
+
+<script>
+    (function () {
+        var STORE = 'aiac-l02-act01-v1';
+        var root = document.documentElement;
+        var toggle = document.getElementById('themeToggle');
+        var live = document.getElementById('live');
+
+        function currentTheme() {
+            var attr = root.getAttribute('data-theme');
+            if (attr) return attr;
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        function syncToggle() {
+            var t = currentTheme();
+            toggle.textContent = (t === 'dark') ? '☀️ Toggle Light Mode' : '🌓 Toggle Dark Mode';
+            toggle.setAttribute('aria-pressed', String(t === 'dark'));
+        }
+        try { var s = localStorage.getItem('aiac-theme'); if (s === 'dark' || s === 'light') root.setAttribute('data-theme', s); } catch (e) {}
+        syncToggle();
+        toggle.addEventListener('click', function () {
+            var next = (currentTheme() === 'dark') ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('aiac-theme', next); } catch (e) {}
+            syncToggle();
+        });
+
+        function load() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+        function save(st) { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} }
+        var state = load();
+        state.steps = state.steps || [];
+        state.reflection = state.reflection || '';
+
+        // checklist + progress
+        var boxes = Array.prototype.slice.call(document.querySelectorAll('[data-step]'));
+        var prog = document.getElementById('prog');
+        var progLabel = document.getElementById('progLabel');
+        function renderProgress() {
+            var done = boxes.filter(function (b) { return b.checked; }).length;
+            if (prog) prog.value = done;
+            if (progLabel) progLabel.textContent = done + ' of ' + boxes.length + ' done';
+        }
+        boxes.forEach(function (b, i) {
+            b.checked = !!state.steps[i];
+            if (b.checked) b.closest('label').querySelector('span').classList.add('done');
+            b.addEventListener('change', function () {
+                state.steps[i] = b.checked;
+                b.closest('label').querySelector('span').classList.toggle('done', b.checked);
+                save(state); renderProgress();
+            });
+        });
+        renderProgress();
+
+        // copy buttons
+        document.querySelectorAll('.copy-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var el = document.querySelector(btn.getAttribute('data-copy'));
+                var text = el ? el.textContent : '';
+                function ok() { var o = btn.textContent; btn.textContent = 'Copied ✓'; if (live) live.textContent = 'Copied to clipboard'; setTimeout(function () { btn.textContent = o; }, 1500); }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(ok).catch(function () { legacyCopy(text, ok); });
+                } else { legacyCopy(text, ok); }
+            });
+        });
+        function legacyCopy(text, cb) {
+            var ta = document.createElement('textarea'); ta.value = text;
+            ta.style.position = 'fixed'; ta.style.left = '-9999px'; document.body.appendChild(ta);
+            ta.select(); try { document.execCommand('copy'); cb(); } catch (e) {} document.body.removeChild(ta);
+        }
+
+        // reflection autosave
+        var refl = document.getElementById('reflection');
+        if (refl) {
+            refl.value = state.reflection;
+            var rt;
+            refl.addEventListener('input', function () {
+                clearTimeout(rt);
+                rt = setTimeout(function () { state.reflection = refl.value; save(state); }, 400);
+            });
+        }
+
+        // ---- bespoke tool ----
+
+        var OPTS = ['Reactive bot', 'Autonomous agent'];
+        var SCEN = [
+            {text: 'An FAQ widget that returns a canned answer to each typed question and forgets it instantly.', correct: 0,
+             why: 'No loop and no persistent memory — one input, one output. (Component: no action loop.)'},
+            {text: 'A system told "keep our reading list current": it searches weekly, compares to the syllabus, and proposes edits.', correct: 1,
+             why: 'It holds a standing goal and runs a perceive–plan–act loop with tools over time. (Component: action loop + tools.)'},
+            {text: 'A grammar checker that flags issues in the sentence you just typed.', correct: 0,
+             why: 'Reactive single-pass transformation, no goal pursued across steps. (Component: no loop.)'},
+            {text: 'A research assistant that breaks "summarize the evidence" into sub-questions, searches each, and reconciles conflicts.', correct: 1,
+             why: 'It decomposes a goal and iterates with tool calls and observation. (Component: planning loop + tools.)'},
+            {text: 'A chatbot that answers from training data and cannot tell you where a fact came from.', correct: 0,
+             why: 'Pure generation, no tool use and no loop to verify. (Component: no tools.)'},
+            {text: 'A scheduler that, given "find us a meeting time," checks calendars, proposes slots, and books on approval.', correct: 1,
+             why: 'It acts on the world via tools across multiple steps with a stop/approval gate. (Component: tools + human-in-the-loop.)'}
+        ];
+        state.answers = state.answers || [];
+        var wrap = document.getElementById('scenarios');
+        SCEN.forEach(function (s, i) {
+            var box = document.createElement('div'); box.className = 'scenario';
+            var p = document.createElement('p'); p.textContent = (i + 1) + '. ' + s.text; box.appendChild(p);
+            var q = document.createElement('div'); q.className = 'q'; q.textContent = 'Bot or agent?'; box.appendChild(q);
+            var grp = document.createElement('div'); grp.className = 'opt-group'; grp.setAttribute('role', 'group');
+            OPTS.forEach(function (label, oi) {
+                var b = document.createElement('button'); b.type = 'button'; b.className = 'opt-btn'; b.textContent = label;
+                b.setAttribute('aria-pressed', String(state.answers[i] === oi));
+                if (state.answers[i] === oi) b.classList.add('selected');
+                b.addEventListener('click', function () {
+                    state.answers[i] = oi; save(state);
+                    Array.prototype.forEach.call(grp.children, function (c, ci) {
+                        var on = ci === oi; c.classList.toggle('selected', on); c.setAttribute('aria-pressed', String(on));
+                    });
+                });
+                grp.appendChild(b);
+            });
+            box.appendChild(grp);
+            var fb = document.createElement('div'); fb.className = 'feedback'; fb.id = 'fb' + i; fb.hidden = true; box.appendChild(fb);
+            wrap.appendChild(box);
+        });
+        document.getElementById('checkBtn').addEventListener('click', function () {
+            var right = 0;
+            SCEN.forEach(function (s, i) {
+                var fb = document.getElementById('fb' + i); fb.hidden = false;
+                var ok = state.answers[i] === s.correct; if (ok) right++;
+                fb.className = 'feedback ' + (ok ? 'right' : 'wrong');
+                fb.textContent = (ok ? '✓ ' : '✗ It\'s a ' + OPTS[s.correct].toLowerCase() + '. ') + s.why;
+            });
+            var res = document.getElementById('classResult');
+            var cls = right >= 5 ? 'pill-good' : (right >= 3 ? 'pill-mid' : 'pill-bad');
+            res.innerHTML = '<span class="result-pill ' + cls + '">' + right + ' / ' + SCEN.length + ' correct</span>';
+            if (live) live.textContent = right + ' of ' + SCEN.length + ' correct';
+        });
+        document.getElementById('resetBtn').addEventListener('click', function () {
+            state.answers = []; save(state);
+            document.querySelectorAll('#scenarios .opt-btn').forEach(function (b) { b.classList.remove('selected'); b.setAttribute('aria-pressed', 'false'); });
+            document.querySelectorAll('#scenarios .feedback').forEach(function (f) { f.hidden = true; });
+            document.getElementById('classResult').innerHTML = '';
+        });
+
+    })();
+</script>
+</body>
+</html>

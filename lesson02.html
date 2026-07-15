@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lesson 02 of Mastering AI Automation: the anatomy of a bot versus an agent — action loops, system memory, tool use, and the guardrails that keep goal-driven systems safe.">
+    <title>Lesson 02: Anatomy of a Bot vs. Agent</title>
+    <style>
+        :root {
+            --primary-green: #15803d;
+            --light-green: #bbf7d0;
+            --accent-green: #f0fdf4;
+            --dark-black: #111827;
+            --soft-black: #374151;
+            --pure-white: #ffffff;
+            --bg-gray: #f9fafb;
+            --border-color: #e5e7eb;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --card-bg: #ffffff;
+            --code-bg: #f3f4f6;
+            --focus-ring: #166534;
+        }
+
+        [data-theme="dark"] {
+            --bg-gray: #111827;
+            --dark-black: #f9fafb;
+            --soft-black: #d1d5db;
+            --pure-white: #1f2937;
+            --card-bg: #1f2937;
+            --border-color: #374151;
+            --accent-green: #14532d;
+            --light-green: #4ade80;
+            --code-bg: #0f172a;
+            --focus-ring: #4ade80;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-gray: #111827;
+                --dark-black: #f9fafb;
+                --soft-black: #d1d5db;
+                --pure-white: #1f2937;
+                --card-bg: #1f2937;
+                --border-color: #374151;
+                --accent-green: #14532d;
+                --light-green: #4ade80;
+                --code-bg: #0f172a;
+                --focus-ring: #4ade80;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-gray);
+            color: var(--dark-black);
+            line-height: 1.6;
+            padding-bottom: 5rem;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: -999px;
+            top: 0;
+            background: var(--primary-green);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            z-index: 100;
+            border-radius: 0 0 6px 0;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip-link:focus {
+            left: 0;
+        }
+
+        header.site {
+            background-color: #111827;
+            color: #ffffff;
+            padding: 2rem;
+            border-bottom: 5px solid var(--primary-green);
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-back {
+            color: #86efac;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .nav-back:hover {
+            text-decoration: underline;
+        }
+
+        .theme-toggle-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-height: 44px;
+        }
+
+        .theme-toggle-btn:hover {
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .lesson-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-green);
+            margin-bottom: 0.75rem;
+        }
+
+        .lesson-header h1 {
+            font-size: clamp(1.9rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            border-left: 6px solid var(--primary-green);
+            padding-left: 1rem;
+            line-height: 1.15;
+        }
+
+        .description-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .description-box p {
+            margin-bottom: 1rem;
+            color: var(--soft-black);
+        }
+        .description-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin: 2.5rem 0 1.25rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-green);
+            color: var(--dark-black);
+        }
+
+        .objectives-list {
+            list-style: none;
+        }
+
+        .objectives-list li {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            color: var(--soft-black);
+        }
+
+        .objectives-list li::before {
+            content: "✓";
+            color: var(--primary-green);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .terms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            perspective: 1000px;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            text-align: inherit;
+            display: block;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 150px;
+            display: grid;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            grid-area: 1 / 1;
+            width: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .flip-card-front {
+            background-color: var(--card-bg);
+            color: var(--dark-black);
+            border-bottom: 4px solid var(--primary-green);
+        }
+
+        .flip-card-front strong {
+            font-size: 1.1rem;
+        }
+
+        .flip-card-front .level {
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .flip-card-front .hint {
+            font-size: 0.7rem;
+            color: var(--soft-black);
+            margin-top: 0.75rem;
+        }
+
+        .flip-card-back {
+            background-color: var(--dark-black);
+            color: var(--bg-gray);
+            transform: rotateY(180deg);
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+        [data-theme="dark"] .flip-card-back {
+            background-color: #0b1220;
+            color: #e5e7eb;
+        }
+
+        .content-window {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .content-tabs {
+            display: flex;
+            background-color: rgba(0,0,0,0.03);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .content-tabs {
+            background-color: rgba(255,255,255,0.04);
+        }
+
+        .tab-btn {
+            flex: 1 1 180px;
+            padding: 1rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: var(--soft-black);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 0.95rem;
+            min-height: 44px;
+            font-family: inherit;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--primary-green);
+            border-bottom-color: var(--primary-green);
+            background-color: var(--card-bg);
+        }
+
+        .content-pane {
+            padding: 2rem;
+        }
+        .content-pane[hidden] {
+            display: none;
+        }
+
+        .content-pane h3 {
+            color: var(--dark-black);
+            font-size: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .content-pane h3:first-child {
+            margin-top: 0;
+        }
+
+        .content-pane p {
+            margin-top: 1rem;
+            color: var(--soft-black);
+        }
+
+        .analogy-box {
+            background-color: var(--accent-green);
+            border-left: 4px solid var(--primary-green);
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+            border-radius: 0 6px 6px 0;
+            color: var(--dark-black);
+        }
+        [data-theme="dark"] .analogy-box { color: var(--bg-gray); }
+
+        .inline-cite {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.25rem;
+            height: 1.25rem;
+            padding: 0 0.3rem;
+            margin: 0 0.1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 4px;
+            background: var(--primary-green);
+            color: #fff;
+            vertical-align: super;
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .activity-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--dark-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .activity-card:hover {
+            border-color: var(--primary-green);
+        }
+
+        .activity-num {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .activity-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            color: var(--dark-black);
+        }
+
+        .activity-card p {
+            font-size: 0.9rem;
+            color: var(--soft-black);
+            margin-bottom: 1.5rem;
+        }
+
+        .launch-btn {
+            background-color: var(--primary-green);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .launch-btn:hover {
+            opacity: 0.9;
+        }
+
+        .callout {
+            background: var(--accent-green);
+            border: 1px solid var(--light-green);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+            color: var(--dark-black);
+        }
+        [data-theme="dark"] .callout { color: var(--bg-gray); }
+        .callout strong { color: var(--primary-green); }
+        [data-theme="dark"] .callout strong { color: var(--light-green); }
+
+        footer.site {
+            text-align: center;
+            margin-top: 5rem;
+            color: var(--soft-black);
+            font-size: 0.85rem;
+            padding: 0 1.5rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+            .flip-card-inner { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="site">
+    <div class="header-container">
+        <a href="index.html" class="nav-back">← Back to Course Dashboard</a>
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-pressed="false">🌓 Toggle Dark Mode</button>
+    </div>
+</header>
+
+<main class="container" id="main">
+    <div class="lesson-header">
+        <span class="eyebrow">Day 1 · Architecture · Lesson 02</span>
+        <h1>Anatomy of a Bot vs. Agent</h1>
+        <div class="description-box">
+            <p><strong>Course Target:</strong> Open up the machine. Examine the memory registers, the action loop, and the tools that distinguish a reactive bot from a goal-driven autonomous agent — and the guardrails that decide whether that autonomy is safe.</p>
+            <p>Lesson 01 placed your work on a ladder; this lesson explains <em>why</em> the rungs differ. The gap between a chatbot and an agent is not intelligence — it is architecture: whether the system loops, whether it remembers, whether it can act, and whether it is bounded. Get these four parts straight and every later tool becomes legible.</p>
+        </div>
+    </div>
+
+    <section aria-labelledby="obj-h">
+        <h2 id="obj-h">Learning Objectives</h2>
+        <ul class="objectives-list">
+            <li>Diagram the agent action loop — perceive, plan, act, observe — and explain why looping is the structural difference between a bot and an agent.</li>
+            <li>Distinguish short-term (context-window) memory from long-term persistent memory, and describe what each enables and costs.</li>
+            <li>Identify where tool use (function calling) turns a text generator into a system that affects the world.</li>
+            <li>Specify guardrails — scope limits, human-in-the-loop checkpoints, output validation, and stop conditions — appropriate to a given agent task.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="terms-h">
+        <h2 id="terms-h">Key Terms</h2>
+        <p style="font-size:0.9rem; color:var(--soft-black); margin-bottom: 1rem;">Select any card to flip it and reveal the definition. Cards are keyboard-operable — press Enter or Space.</p>
+        <div class="terms-grid">
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Action Loop</strong>
+                        <span class="level">Perceive · Plan · Act · Observe</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>The cycle that defines an agent: it reads the current state, plans a step, acts (often via a tool), observes the result, and repeats until the goal is met or a stop condition fires. A bot has no loop — it answers once.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>System Memory</strong>
+                        <span class="level">Short-term vs long-term</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>Short-term memory is the context window — everything the model can currently “see.” Long-term memory is persistent storage (files, vector stores, summaries) the agent can write to and recall across turns and sessions.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Tool Use</strong>
+                        <span class="level">Function calling</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>The mechanism that lets a model invoke external functions — search the web, run code, query a database, send a message. Tools are what turn a fluent text generator into a system that takes action.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Guardrails</strong>
+                        <span class="level">Bounded autonomy</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>The constraints that keep an autonomous system safe: scope limits, permission gates, human-in-the-loop checkpoints, output validation, rate limits, and explicit stop conditions. Autonomy without guardrails is just unsupervised risk.</p>
+                    </div>
+                </div>
+            </button>
+
+        </div>
+    </section>
+
+    <section aria-labelledby="outline-h">
+        <h2 id="outline-h">Course Outline &amp; Lesson Modules</h2>
+        <div class="content-window">
+            <div class="content-tabs" role="tablist" aria-label="Day 1 · Architecture · Lesson 02 reading sections">
+                <button class="tab-btn" id="tab-0" type="button" role="tab" aria-selected="true" aria-controls="pane-0" tabindex="0">Page 1: Reactive vs Goal-Driven</button>
+                <button class="tab-btn" id="tab-1" type="button" role="tab" aria-selected="false" aria-controls="pane-1" tabindex="-1">Page 2: The Loop & Memory</button>
+                <button class="tab-btn" id="tab-2" type="button" role="tab" aria-selected="false" aria-controls="pane-2" tabindex="-1">Page 3: Guardrails & Failure</button>
+            </div>
+
+            <div class="content-pane" id="pane-0" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+
+                <h3>Two machines that look the same from the front</h3>
+                <p>A reactive bot and an autonomous agent can share the exact same language model. From a chat box they look identical. The difference is entirely behind the interface: the bot maps one input to one output and halts; the agent is handed a <em>goal</em> and given the means to pursue it across many steps.</p>
+                <p>That single architectural choice cascades. Because the bot halts, it cannot recover from its own mistakes, check its work, or break a big task into parts. Because the agent loops, it can do all three — and can also wander, repeat itself, or act on a wrong assumption, which is exactly why the later pages are about memory and guardrails.</p>
+                <div class="analogy-box">
+                    <strong>Conceptual analogy:</strong> A bot is a vending machine — one selection, one product, done. An agent is a line cook handed a ticket: it reads the order, plans, fetches ingredients, tastes, adjusts, and plates — many actions toward one outcome.
+                </div>
+            </div>
+
+            <div class="content-pane" id="pane-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" hidden>
+
+                <h3>The loop is the engine</h3>
+                <p>Strip an agent down and you find a cycle: <strong>perceive</strong> the current state, <strong>plan</strong> the next move, <strong>act</strong> by calling a tool, <strong>observe</strong> the result, then decide whether to loop again or stop. Each pass updates what the system knows. This is the mechanism the literature calls reason-and-act: think, do, look, think again.</p>
+                <h3>Two kinds of memory</h3>
+                <p><strong>Short-term memory</strong> is the context window — the running transcript the model can currently see. It is fast and immediate but finite; once it fills, earlier detail falls out of view. <strong>Long-term memory</strong> is what the agent deliberately writes down — files, notes, a vector store, a running summary — and can retrieve later. Short-term memory lets an agent finish a task; long-term memory lets it resume one tomorrow.</p>
+                <p>Tools sit alongside memory as the agent's hands. A function call to search, to run code, or to read a document is what lets the loop change something outside the model's own text. Memory tells the agent what is true; tools let it find out, and act.</p>
+            </div>
+
+            <div class="content-pane" id="pane-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+
+                <h3>Autonomy is a liability until it is bounded</h3>
+                <p>Every capability that makes an agent useful also makes it dangerous when unbounded. A loop can run away; a tool can take a destructive action; memory can carry a bad assumption forward. Guardrails are the engineering response — and for faculty handling student data, they are not optional.</p>
+                <p>The core set: <strong>scope limits</strong> (what the agent may touch), <strong>permission gates</strong> (what requires approval), <strong>human-in-the-loop checkpoints</strong> (where a person reviews before the agent proceeds), <strong>output validation</strong> (checking results against rules before they're used), and <strong>stop conditions</strong> (when to halt regardless of progress).</p>
+                <h3>Failure modes to recognize</h3>
+                <p>Watch for loops that never terminate, an agent that confidently acts on a hallucinated fact, tool calls that exceed their intended scope, and “prompt injection,” where untrusted content the agent reads tries to issue it new instructions. Lesson 11 returns to these as a governance topic; here, the goal is simply to see where each one enters the anatomy.</p>
+                <div class="callout">
+                    <strong>Design rule:</strong> Grant the least autonomy that accomplishes the goal. Add a guardrail for every capability you switch on — a tool gets a scope limit, a send action gets an approval gate, a loop gets a stop condition.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="act-h">
+        <h2 id="act-h">Hands-on Workspace Modules</h2>
+        <div class="activities-grid">
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 01</div>
+                    <h3>Bot or Agent?</h3>
+                    <p>Decide whether each system is a reactive bot or an autonomous agent — and name the component (loop, memory, or tools) that settles the call.</p>
+                </div>
+                <a href="lesson02-act01.html" class="launch-btn">Open Activity 1</a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 02</div>
+                    <h3>Trace the Action Loop</h3>
+                    <p>Reassemble a scrambled agent loop into the correct perceive–plan–act–observe sequence, and learn why order and the stop check matter.</p>
+                </div>
+                <a href="lesson02-act02.html" class="launch-btn">Open Activity 2</a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 03</div>
+                    <h3>Guardrail Design Lab</h3>
+                    <p>Configure guardrails for a real agent task and watch a residual-risk meter respond — discovering which controls actually move the needle.</p>
+                </div>
+                <a href="lesson02-act03.html" class="launch-btn">Open Activity 3</a>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<footer class="site">
+    <p>Mastering AI Automation: Bots, Agents, and Agentic Browsers — Professional Development Course</p>
+</footer>
+
+<script>
+    (function () {
+        // ---- Theme handling: respects system preference, persists choice ----
+        var root = document.documentElement;
+        var toggle = document.getElementById('themeToggle');
+
+        function currentTheme() {
+            var attr = root.getAttribute('data-theme');
+            if (attr) return attr;
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        function syncToggle() {
+            var t = currentTheme();
+            toggle.textContent = (t === 'dark') ? '☀️ Toggle Light Mode' : '🌓 Toggle Dark Mode';
+            toggle.setAttribute('aria-pressed', String(t === 'dark'));
+        }
+        try {
+            var saved = localStorage.getItem('aiac-theme');
+            if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+        } catch (e) {}
+        syncToggle();
+
+        toggle.addEventListener('click', function () {
+            var next = (currentTheme() === 'dark') ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('aiac-theme', next); } catch (e) {}
+            syncToggle();
+        });
+
+        // ---- Flip cards (keyboard + click) ----
+        var cards = document.querySelectorAll('.flip-card');
+        cards.forEach(function (card) {
+            card.addEventListener('click', function () {
+                var flipped = card.classList.toggle('flipped');
+                card.setAttribute('aria-pressed', String(flipped));
+            });
+        });
+
+        // ---- Tabs with roving tabindex + arrow-key navigation ----
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+        function selectTab(tab) {
+            tabs.forEach(function (t) {
+                var selected = (t === tab);
+                t.setAttribute('aria-selected', String(selected));
+                t.setAttribute('tabindex', selected ? '0' : '-1');
+                var pane = document.getElementById(t.getAttribute('aria-controls'));
+                if (pane) pane.hidden = !selected;
+            });
+        }
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener('click', function () { selectTab(tab); });
+            tab.addEventListener('keydown', function (e) {
+                var idx = i;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { idx = (i + 1) % tabs.length; }
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { idx = (i - 1 + tabs.length) % tabs.length; }
+                else if (e.key === 'Home') { idx = 0; }
+                else if (e.key === 'End') { idx = tabs.length - 1; }
+                else { return; }
+                e.preventDefault();
+                tabs[idx].focus();
+                selectTab(tabs[idx]);
+            });
+        });
+    })();
+</script>
+</body>
+</html>

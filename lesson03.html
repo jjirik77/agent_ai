@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Lesson 03 of Mastering AI Automation: mastering Gemini and ChatGPT — live grounding, native multimodal input, custom assistants, and a comparison framework for choosing between the two engines.">
+    <title>Lesson 03: Mastering Gemini &amp; ChatGPT</title>
+    <style>
+        :root {
+            --primary-green: #15803d;
+            --light-green: #bbf7d0;
+            --accent-green: #f0fdf4;
+            --dark-black: #111827;
+            --soft-black: #374151;
+            --pure-white: #ffffff;
+            --bg-gray: #f9fafb;
+            --border-color: #e5e7eb;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --card-bg: #ffffff;
+            --code-bg: #f3f4f6;
+            --focus-ring: #166534;
+        }
+
+        [data-theme="dark"] {
+            --bg-gray: #111827;
+            --dark-black: #f9fafb;
+            --soft-black: #d1d5db;
+            --pure-white: #1f2937;
+            --card-bg: #1f2937;
+            --border-color: #374151;
+            --accent-green: #14532d;
+            --light-green: #4ade80;
+            --code-bg: #0f172a;
+            --focus-ring: #4ade80;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) {
+                --bg-gray: #111827;
+                --dark-black: #f9fafb;
+                --soft-black: #d1d5db;
+                --pure-white: #1f2937;
+                --card-bg: #1f2937;
+                --border-color: #374151;
+                --accent-green: #14532d;
+                --light-green: #4ade80;
+                --code-bg: #0f172a;
+                --focus-ring: #4ade80;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--bg-gray);
+            color: var(--dark-black);
+            line-height: 1.6;
+            padding-bottom: 5rem;
+        }
+
+        a:focus-visible,
+        button:focus-visible,
+        [tabindex]:focus-visible {
+            outline: 3px solid var(--focus-ring);
+            outline-offset: 2px;
+            border-radius: 4px;
+        }
+
+        .skip-link {
+            position: absolute;
+            left: -999px;
+            top: 0;
+            background: var(--primary-green);
+            color: #fff;
+            padding: 0.75rem 1rem;
+            z-index: 100;
+            border-radius: 0 0 6px 0;
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .skip-link:focus {
+            left: 0;
+        }
+
+        header.site {
+            background-color: #111827;
+            color: #ffffff;
+            padding: 2rem;
+            border-bottom: 5px solid var(--primary-green);
+        }
+
+        .header-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-back {
+            color: #86efac;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95rem;
+            min-height: 44px;
+            display: inline-flex;
+            align-items: center;
+        }
+
+        .nav-back:hover {
+            text-decoration: underline;
+        }
+
+        .theme-toggle-btn {
+            background-color: var(--primary-green);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            min-height: 44px;
+        }
+
+        .theme-toggle-btn:hover {
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .lesson-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--primary-green);
+            margin-bottom: 0.75rem;
+        }
+
+        .lesson-header h1 {
+            font-size: clamp(1.9rem, 4vw, 2.5rem);
+            font-weight: 800;
+            margin-bottom: 1rem;
+            border-left: 6px solid var(--primary-green);
+            padding-left: 1rem;
+            line-height: 1.15;
+        }
+
+        .description-box {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+        }
+
+        .description-box p {
+            margin-bottom: 1rem;
+            color: var(--soft-black);
+        }
+        .description-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            margin: 2.5rem 0 1.25rem 0;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--primary-green);
+            color: var(--dark-black);
+        }
+
+        .objectives-list {
+            list-style: none;
+        }
+
+        .objectives-list li {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 1rem;
+            margin-bottom: 0.5rem;
+            border-radius: 6px;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            color: var(--soft-black);
+        }
+
+        .objectives-list li::before {
+            content: "✓";
+            color: var(--primary-green);
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .terms-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            width: 100%;
+            perspective: 1000px;
+            cursor: pointer;
+            border: none;
+            padding: 0;
+            font-family: inherit;
+            text-align: inherit;
+            display: block;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            min-height: 150px;
+            display: grid;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-card-front, .flip-card-back {
+            grid-area: 1 / 1;
+            width: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+        }
+
+        .flip-card-front {
+            background-color: var(--card-bg);
+            color: var(--dark-black);
+            border-bottom: 4px solid var(--primary-green);
+        }
+
+        .flip-card-front strong {
+            font-size: 1.1rem;
+        }
+
+        .flip-card-front .level {
+            font-size: 0.75rem;
+            color: var(--primary-green);
+            margin-top: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .flip-card-front .hint {
+            font-size: 0.7rem;
+            color: var(--soft-black);
+            margin-top: 0.75rem;
+        }
+
+        .flip-card-back {
+            background-color: var(--dark-black);
+            color: var(--bg-gray);
+            transform: rotateY(180deg);
+            font-size: 0.9rem;
+            line-height: 1.45;
+        }
+        [data-theme="dark"] .flip-card-back {
+            background-color: #0b1220;
+            color: #e5e7eb;
+        }
+
+        .content-window {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-top: 1.5rem;
+        }
+
+        .content-tabs {
+            display: flex;
+            background-color: rgba(0,0,0,0.03);
+            border-bottom: 1px solid var(--border-color);
+            flex-wrap: wrap;
+        }
+        [data-theme="dark"] .content-tabs {
+            background-color: rgba(255,255,255,0.04);
+        }
+
+        .tab-btn {
+            flex: 1 1 180px;
+            padding: 1rem;
+            background: none;
+            border: none;
+            font-weight: 600;
+            color: var(--soft-black);
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            font-size: 0.95rem;
+            min-height: 44px;
+            font-family: inherit;
+        }
+
+        .tab-btn[aria-selected="true"] {
+            color: var(--primary-green);
+            border-bottom-color: var(--primary-green);
+            background-color: var(--card-bg);
+        }
+
+        .content-pane {
+            padding: 2rem;
+        }
+        .content-pane[hidden] {
+            display: none;
+        }
+
+        .content-pane h3 {
+            color: var(--dark-black);
+            font-size: 1.2rem;
+            margin-top: 1.5rem;
+        }
+        .content-pane h3:first-child {
+            margin-top: 0;
+        }
+
+        .content-pane p {
+            margin-top: 1rem;
+            color: var(--soft-black);
+        }
+
+        .analogy-box {
+            background-color: var(--accent-green);
+            border-left: 4px solid var(--primary-green);
+            padding: 1rem 1.5rem;
+            margin-top: 1.5rem;
+            border-radius: 0 6px 6px 0;
+            color: var(--dark-black);
+        }
+        [data-theme="dark"] .analogy-box { color: var(--bg-gray); }
+
+        .inline-cite {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.25rem;
+            height: 1.25rem;
+            padding: 0 0.3rem;
+            margin: 0 0.1rem;
+            font-size: 0.7rem;
+            font-weight: 700;
+            border-radius: 4px;
+            background: var(--primary-green);
+            color: #fff;
+            vertical-align: super;
+        }
+
+        .activities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .activity-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-top: 4px solid var(--dark-black);
+            border-radius: 8px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .activity-card:hover {
+            border-color: var(--primary-green);
+        }
+
+        .activity-num {
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--primary-green);
+            text-transform: uppercase;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .activity-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.75rem;
+            color: var(--dark-black);
+        }
+
+        .activity-card p {
+            font-size: 0.9rem;
+            color: var(--soft-black);
+            margin-bottom: 1.5rem;
+        }
+
+        .launch-btn {
+            background-color: var(--primary-green);
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .launch-btn:hover {
+            opacity: 0.9;
+        }
+
+        .callout {
+            background: var(--accent-green);
+            border: 1px solid var(--light-green);
+            border-radius: 8px;
+            padding: 1.25rem 1.5rem;
+            margin-top: 1.5rem;
+            color: var(--dark-black);
+        }
+        [data-theme="dark"] .callout { color: var(--bg-gray); }
+        .callout strong { color: var(--primary-green); }
+        [data-theme="dark"] .callout strong { color: var(--light-green); }
+
+        footer.site {
+            text-align: center;
+            margin-top: 5rem;
+            color: var(--soft-black);
+            font-size: 0.85rem;
+            padding: 0 1.5rem;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * { transition: none !important; }
+            .flip-card-inner { transition: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<header class="site">
+    <div class="header-container">
+        <a href="index.html" class="nav-back">← Back to Course Dashboard</a>
+        <button class="theme-toggle-btn" id="themeToggle" type="button" aria-pressed="false">🌓 Toggle Dark Mode</button>
+    </div>
+</header>
+
+<main class="container" id="main">
+    <div class="lesson-header">
+        <span class="eyebrow">Day 1 · Core Tooling · Lesson 03</span>
+        <h1>Mastering Gemini &amp; ChatGPT</h1>
+        <div class="description-box">
+            <p><strong>Course Target:</strong> Compare the two most widely used general engines — Google's Gemini and OpenAI's ChatGPT — across the three capabilities that matter most for faculty: live grounding, native multimodal input, and reusable custom assistants.</p>
+            <p>Both products iterate fast — at the time of writing Gemini sits in its 3.x line and ChatGPT on the GPT-5.5 family — so this lesson deliberately teaches <em>capability patterns</em> over version numbers. Learn what grounding, multimodality, and conditioning <em>do</em>, and you can re-evaluate either engine the next time it updates without relearning from scratch.</p>
+        </div>
+    </div>
+
+    <section aria-labelledby="obj-h">
+        <h2 id="obj-h">Learning Objectives</h2>
+        <ul class="objectives-list">
+            <li>Explain grounding — answering from live, retrieved sources rather than training memory — and verify whether a given answer is actually grounded.</li>
+            <li>Compose multimodal prompts that combine text with images, documents, audio, or video, and predict which engine handles each combination best.</li>
+            <li>Build a reusable custom assistant (a Custom GPT or a Gem) that carries standing instructions and knowledge across sessions.</li>
+            <li>Apply a weighted comparison framework to choose between Gemini and ChatGPT for a specific instructional or administrative use case.</li>
+        </ul>
+    </section>
+
+    <section aria-labelledby="terms-h">
+        <h2 id="terms-h">Key Terms</h2>
+        <p style="font-size:0.9rem; color:var(--soft-black); margin-bottom: 1rem;">Select any card to flip it and reveal the definition. Cards are keyboard-operable — press Enter or Space.</p>
+        <div class="terms-grid">
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Grounding</strong>
+                        <span class="level">Live retrieval</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>Answering from sources fetched at query time rather than from frozen training data. Gemini grounds with Google Search (and Maps); ChatGPT grounds with web search and Deep Research. Grounded answers can cite, and stay current.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Multimodal Input</strong>
+                        <span class="level">Beyond text</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>Accepting more than text in one prompt — images, PDFs, spreadsheets, audio, and (for Gemini) video. The engine reasons across all inputs at once, e.g., a contract PDF plus a screenshot of the disputed clause.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Custom GPT / Gem</strong>
+                        <span class="level">Reusable assistant</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>A saved assistant configured with standing instructions, uploaded knowledge files, and enabled tools. OpenAI calls these Custom GPTs (shareable via the GPT Store); Google calls them Gems. Build once, reuse across sessions.</p>
+                    </div>
+                </div>
+            </button>
+
+            <button class="flip-card" type="button" aria-pressed="false">
+                <div class="flip-card-inner">
+                    <div class="flip-card-front">
+                        <strong>Reasoning Modes</strong>
+                        <span class="level">Instant vs Thinking</span>
+                        <span class="hint">Tap to flip</span>
+                    </div>
+                    <div class="flip-card-back">
+                        <p>A choice between fast, direct replies and slower, deliberate “thinking” that plans before answering. ChatGPT auto-routes between Instant and Thinking; Gemini exposes an adaptive thinking level. Match the mode to the task's difficulty.</p>
+                    </div>
+                </div>
+            </button>
+
+        </div>
+    </section>
+
+    <section aria-labelledby="outline-h">
+        <h2 id="outline-h">Course Outline &amp; Lesson Modules</h2>
+        <div class="content-window">
+            <div class="content-tabs" role="tablist" aria-label="Day 1 · Core Tooling · Lesson 03 reading sections">
+                <button class="tab-btn" id="tab-0" type="button" role="tab" aria-selected="true" aria-controls="pane-0" tabindex="0">Page 1: Grounding & Live Data</button>
+                <button class="tab-btn" id="tab-1" type="button" role="tab" aria-selected="false" aria-controls="pane-1" tabindex="-1">Page 2: Multimodal Execution</button>
+                <button class="tab-btn" id="tab-2" type="button" role="tab" aria-selected="false" aria-controls="pane-2" tabindex="-1">Page 3: Choosing Between Them</button>
+            </div>
+
+            <div class="content-pane" id="pane-0" role="tabpanel" aria-labelledby="tab-0" tabindex="0">
+
+                <h3>Why grounding is the headline feature</h3>
+                <p>An ungrounded model answers from patterns learned in training: fluent, but unable to say <em>where</em> a fact came from and capable of stating something outdated with total confidence. Grounding inverts that — the engine searches live sources first, then writes the answer from what it retrieved, and can attach links you click through to verify.</p>
+                <p>Gemini grounds with Google Search built in (and can ground with Google Maps for place-based questions); ChatGPT grounds with web search and a multi-step Deep Research mode. In both, your job shifts from trusting the prose to <strong>reading the citation trail</strong> — grounding gets you to the sources, but judging them is still yours.</p>
+                <div class="analogy-box">
+                    <strong>Conceptual analogy:</strong> An ungrounded answer is a colleague quoting from memory. A grounded answer is the same colleague handing you the articles they pulled — so you can check the work before your name goes on it.
+                </div>
+            </div>
+
+            <div class="content-pane" id="pane-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0" hidden>
+
+                <h3>One prompt, many input types</h3>
+                <p>Modern engines were built multimodal rather than bolting vision on afterward. You can drop a PDF, a photo of a whiteboard, a spreadsheet, and a question into a single prompt and get one synthesized answer. Gemini extends this furthest, accepting <strong>video</strong> (including a pasted video URL) alongside text, image, audio, and PDF; ChatGPT reads images, charts, and documents and reasons over them in the same turn.</p>
+                <h3>What this unlocks for faculty</h3>
+                <p>Multimodality collapses steps. Instead of transcribing a handwritten rubric, photograph it and ask for a digital, weighted version. Instead of summarizing a recorded lecture by hand, hand the engine the recording (or, for video, the link) and ask for timestamped key points. The skill is describing the relationship <em>between</em> your inputs — “here is the assignment sheet and a student draft; flag where the draft misses the sheet's criteria.”</p>
+                <p>A practical caution: the more modalities and the longer the inputs, the more important it is to state exactly what you want done with each — multimodal prompts reward precise, structured instructions.</p>
+            </div>
+
+            <div class="content-pane" id="pane-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+
+                <h3>There is no universal winner — only fit</h3>
+                <p>Both engines are excellent; the right choice is contextual. Gemini's structural advantages are its very large context window, native video understanding, Google Search grounding, and tight integration with Google Workspace. ChatGPT's are its mature Custom GPT ecosystem and GPT Store, its writing quality, and its broad third-party integrations.</p>
+                <h3>A decision heuristic</h3>
+                <p>Lean Gemini when the task involves <strong>video, very long documents, place-based questions, or you already live in Google Workspace</strong>. Lean ChatGPT when you want to <strong>build and share reusable custom assistants, or you're invested in its surrounding tools</strong>. For most everyday grounded Q&amp;A and multimodal reading, either will serve — so the deciding factors are ecosystem, cost, and the specific modality mix, which Activity 3 helps you weigh.</p>
+                <div class="callout">
+                    <strong>Model-agnostic reminder:</strong> Version numbers will move again before this course ends. Anchor your judgment to capabilities — does it ground, what modalities does it accept, can it carry standing instructions — not to whichever model is newest this month.
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="act-h">
+        <h2 id="act-h">Hands-on Workspace Modules</h2>
+        <div class="activities-grid">
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 01</div>
+                    <h3>Grounding Test Harness</h3>
+                    <p>Run the same factual question grounded and ungrounded, then log what changes — citations, currency, and whether the sources actually check out.</p>
+                </div>
+                <a href="lesson03-act01.html" class="launch-btn">Open Activity 1</a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 02</div>
+                    <h3>Multi-Modal Prompt Builder</h3>
+                    <p>Assemble a prompt that combines text with images, documents, audio, or video — and get a structured draft plus a recommendation on which engine fits.</p>
+                </div>
+                <a href="lesson03-act02.html" class="launch-btn">Open Activity 2</a>
+            </div>
+
+            <div class="activity-card">
+                <div>
+                    <div class="activity-num">Activity 03</div>
+                    <h3>Engine Comparison Matrix</h3>
+                    <p>Weight the criteria that matter for your use case and score Gemini against ChatGPT to reach a defensible, personalized recommendation.</p>
+                </div>
+                <a href="lesson03-act03.html" class="launch-btn">Open Activity 3</a>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<footer class="site">
+    <p>Mastering AI Automation: Bots, Agents, and Agentic Browsers — Professional Development Course</p>
+</footer>
+
+<script>
+    (function () {
+        // ---- Theme handling: respects system preference, persists choice ----
+        var root = document.documentElement;
+        var toggle = document.getElementById('themeToggle');
+
+        function currentTheme() {
+            var attr = root.getAttribute('data-theme');
+            if (attr) return attr;
+            return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+        }
+        function syncToggle() {
+            var t = currentTheme();
+            toggle.textContent = (t === 'dark') ? '☀️ Toggle Light Mode' : '🌓 Toggle Dark Mode';
+            toggle.setAttribute('aria-pressed', String(t === 'dark'));
+        }
+        try {
+            var saved = localStorage.getItem('aiac-theme');
+            if (saved === 'dark' || saved === 'light') root.setAttribute('data-theme', saved);
+        } catch (e) {}
+        syncToggle();
+
+        toggle.addEventListener('click', function () {
+            var next = (currentTheme() === 'dark') ? 'light' : 'dark';
+            root.setAttribute('data-theme', next);
+            try { localStorage.setItem('aiac-theme', next); } catch (e) {}
+            syncToggle();
+        });
+
+        // ---- Flip cards (keyboard + click) ----
+        var cards = document.querySelectorAll('.flip-card');
+        cards.forEach(function (card) {
+            card.addEventListener('click', function () {
+                var flipped = card.classList.toggle('flipped');
+                card.setAttribute('aria-pressed', String(flipped));
+            });
+        });
+
+        // ---- Tabs with roving tabindex + arrow-key navigation ----
+        var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+        function selectTab(tab) {
+            tabs.forEach(function (t) {
+                var selected = (t === tab);
+                t.setAttribute('aria-selected', String(selected));
+                t.setAttribute('tabindex', selected ? '0' : '-1');
+                var pane = document.getElementById(t.getAttribute('aria-controls'));
+                if (pane) pane.hidden = !selected;
+            });
+        }
+        tabs.forEach(function (tab, i) {
+            tab.addEventListener('click', function () { selectTab(tab); });
+            tab.addEventListener('keydown', function (e) {
+                var idx = i;
+                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { idx = (i + 1) % tabs.length; }
+                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { idx = (i - 1 + tabs.length) % tabs.length; }
+                else if (e.key === 'Home') { idx = 0; }
+                else if (e.key === 'End') { idx = tabs.length - 1; }
+                else { return; }
+                e.preventDefault();
+                tabs[idx].focus();
+                selectTab(tabs[idx]);
+            });
+        });
+    })();
+</script>
+</body>
+</html>

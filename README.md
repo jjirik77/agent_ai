@@ -8,7 +8,7 @@ Bots, agents and agentic browsers: a professional development course with lesson
 |---|---|
 | Audience | Faculty |
 | Format | PD course |
-| Pages | 50 |
+| Pages | 49 |
 | Last updated | July 2026 |
 
 ## How to use
